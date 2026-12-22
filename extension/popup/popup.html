@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top pop-in" style="--i:0">
+    <div class="brand">
+      <img src="../icons/logo.svg" alt="PhishGuard logo" width="30" height="30">
+      <div>
+        <div class="brand-name"><span class="wm-phish">Phish</span><span class="wm-guard">Guard</span></div>
+        <div class="brand-sub">On-device phishing detector</div>
+      </div>
+    </div>
+    <button id="openSettings" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+  </header>
+
+  <!-- Scanning state: stages follow real scan milestones (see popup.js setScanStage) -->
+  <div id="loading" class="loading" role="status" aria-live="polite">
+    <div class="radar" aria-hidden="true">
+      <span class="ring r1"></span><span class="ring r2"></span>
+      <span class="sweep"></span>
+      <svg class="radar-shield" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4 40 10v13c0 10-6.8 17.4-16 21C14.8 40.4 8 33 8 23V10Z"/>
+      </svg>
+    </div>
+    <div id="scanStatus" class="scan-status">Checking URL</div>
+    <div class="scan-steps" aria-hidden="true">
+      <span data-stage="url" class="active">Checking URL</span>
+      <span data-stage="signals">Reading page signals</span>
+      <span data-stage="scoring">Scoring</span>
+    </div>
+  </div>
+
+  <main id="result" hidden>
+    <div class="host-line pop-in" style="--i:1">
+      <span id="hostUrl" class="host-url" title=""></span>
+      <span id="scanKind" class="chip"></span>
+    </div>
+
+    <section class="gauge-card pop-in" style="--i:2">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 120 120" class="gauge" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" class="gauge-bg"></circle>
+          <circle id="gaugeArc" cx="60" cy="60" r="52" class="gauge-arc"></circle>
+        </svg>
+        <div class="gauge-center">
+          <div id="scorePct" class="score-pct">—</div>
+          <div class="score-label">risk</div>
+        </div>
+      </div>
+      <div class="verdictbox">
+        <div class="verdict-head">
+          <div class="verdict-icon" id="verdictIcon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path class="shield-path" pathLength="100" d="M24 4 40 10v13c0 10-6.8 17.4-16 21C14.8 40.4 8 33 8 23V10Z"/>
+              <path class="check-path" pathLength="100" d="m16.5 24.5 5.2 5.2L32 19.5"/>
+              <g class="bang-path">
+                <path d="M24 15v13" pathLength="100"/>
+                <circle cx="24" cy="33.5" r="2.1"/>
+              </g>
+            </svg>
+          </div>
+          <div id="verdictLabel" class="verdict-label">—</div>
+        </div>
+        <p id="verdictMsg" class="verdict-msg"></p>
+        <p id="adjustNotes" class="adjust-notes"></p>
+      </div>
+    </section>
+
+    <section class="pop-in" style="--i:3">
+      <h2>Why this verdict?</h2>
+      <ul id="reasons" class="reasons"></ul>
+      <p id="noReasons" class="muted" hidden>No risk signals stood out. The address, forms and resources on this page look consistent with a legitimate site.</p>
+    </section>
+
+    <section id="rdapSection" class="pop-in" style="--i:4" hidden>
+      <h2>Domain age (RDAP)</h2>
+      <div id="rdapBody" class="rdap-body" hidden></div>
+      <button id="rdapBtn" class="btn btn-secondary" hidden>Look up domain age</button>
+      <p id="rdapHint" class="muted small"></p>
+    </section>
+
+    <div class="scale pop-in" style="--i:5" aria-hidden="true">
+      <span style="--x:0%">Safe &lt;40%</span><span style="--x:40%">Suspicious 40–74%</span><span style="--x:75%">Phishing ≥75%</span>
+    </div>
+
+    <div class="actions pop-in" style="--i:6">
+      <button id="rescanBtn" class="btn btn-primary">↻ Rescan page</button>
+      <button id="trustBtn" class="btn btn-secondary">
+        <span class="trust-tick" aria-hidden="true">✓</span><span class="trust-label">Trust this site</span>
+      </button>
+    </div>
+    <div class="actions pop-in" style="--i:7">
+      <button id="checkerBtn" class="btn btn-secondary">Check a link / text / QR…</button>
+      <button id="copyBtn" class="btn btn-ghost">Copy report</button>
+    </div>
+    <p id="trustState" class="muted small pop-in" style="--i:8" hidden></p>
+  </main>
+
+  <main id="errorBox" class="pop-in" style="--i:1" hidden>
+    <p class="error-msg" id="errorMsg">PhishGuard cannot scan this page type (browser-internal pages are protected).</p>
+    <div class="urlcheck">
+      <label for="fallbackUrl">Check a link instead (no visit)</label>
+      <div class="row">
+        <input id="fallbackUrl" type="url" placeholder="https://example.com/login">
+        <button id="fallbackBtn" class="btn btn-primary">Check</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="recentWrap" class="pop-in" style="--i:8" hidden>
+    <h2>Recent checks <span class="muted small">(this device only)</span></h2>
+    <ul id="recent" class="recent"></ul>
+  </section>
+
+  <footer class="pop-in" style="--i:9">
+    <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="flex:none"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v10H5V10Zm2 0h8V8a4 4 0 0 0-8 0Z" fill="#1CA9E0"/></svg> Detection runs 100% on this device. No page content or URLs are uploaded.
+  </footer>
+
+  <script src="../shared/features.js"></script>
+  <script src="../shared/model.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

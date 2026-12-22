@@ -1,0 +1,7 @@
+pandas>=2.0
+numpy>=1.26
+scikit-learn>=1.4
+lightgbm>=4.0
+onnxmltools>=1.12
+onnx>=1.15
+Pillow>=10.0

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run test suite
+        run: python3 tests/run_tests.py
+
+      - name: Syntax-check JavaScript
+        run: |
+          find extension demo tests -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Validate bundled SVGs (well-formed, self-contained)
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys
+          import xml.etree.ElementTree as ET
+          bad = []
+          for path in sorted(glob.glob('assets/*.svg') + glob.glob('extension/icons/*.svg')):
+              text = open(path, encoding='utf-8').read()
+              try:
+                  ET.fromstring(text)
+              except ET.ParseError as e:
+                  bad.append(f'{path}: XML error: {e}')
+              if '<script' in text.lower():
+                  bad.append(f'{path}: contains <script>')
+              for ref in re.findall(r'(?:href|xlink:href)\s*=\s*"([^"]+)"', text):
+                  if ref.startswith(('http://', 'https://', '//')):
+                      bad.append(f'{path}: external reference {ref}')
+          print('\n'.join(bad) if bad else 'SVGs OK')
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Check README relative links and images exist
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+          text = Path('README.md').read_text(encoding='utf-8')
+          targets = re.findall(r'\]\(([^)\s]+)\)', text) + re.findall(r'(?:src|href)="([^"]+)"', text)
+          missing = []
+          for t in targets:
+              if t.startswith(('http://', 'https://', 'mailto:', '#')):
+                  continue
+              target = t.split('#')[0]
+              if target and not Path(target).exists():
+                  missing.append(target)
+          print('\n'.join(missing) if missing else 'README links OK')
+          sys.exit(1 if missing else 0)
+          PY

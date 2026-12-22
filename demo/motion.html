@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard Motion Preview — Safe · Suspicious · Likely Phishing</title>
+<meta name="description" content="Interactive motion preview for the PhishGuard popup and warning banner: scanning radar, risk gauge, verdict shield animations, staggered reasons, banner slide-down.">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-row">
+    <a class="back-link" href="../">← PhishGuard demo</a>
+    <span class="topbar-title">Motion preview</span>
+    <span class="chip-dark">Jet #0A0A0A · cerulean #1CA9E0 · rose #FF2E88</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="eyebrow">Senior motion design review</p>
+    <h1>Calm, fast, precise — never flashy.</h1>
+    <p class="intro-sub">Every animation below runs the same code paths as the extension popup
+      (gauge count-up, shield stroke, staggered reasons, Trust morph) and the <strong>real</strong>
+      <code>banner.js</code> inside a mock browser window. Animations never delay a warning:
+      they animate transform/opacity/SVG-stroke only, and everything collapses to final states
+      under <code>prefers-reduced-motion</code>.</p>
+  </section>
+
+  <!-- ================= CONTROLS ================= -->
+  <section class="controls card" aria-label="Preview controls">
+    <div class="control-group">
+      <span class="control-label">Verdict state</span>
+      <div class="btn-row" role="group" aria-label="Preview verdict state">
+        <button class="state-btn" data-state="safe" aria-pressed="true">🟢 Safe</button>
+        <button class="state-btn warn" data-state="suspicious" aria-pressed="false">🟠 Suspicious</button>
+        <button class="state-btn phish" data-state="phishing" aria-pressed="false">🔴 Likely Phishing</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">_sequences</span>
+      <div class="btn-row">
+        <button id="replayScanBtn" class="btn btn-secondary">↻ Replay scan sequence</button>
+        <button id="previewBannerBtn" class="btn btn-secondary">▾ Preview warning banner</button>
+      </div>
+    </div>
+    <label class="reduce-toggle">
+      <input id="reducedToggle" type="checkbox">
+      <span><strong>Reduce motion</strong><small>Simulates prefers-reduced-motion: final states, no movement.</small></span>
+    </label>
+  </section>
+
+  <!-- ================= STAGE ================= -->
+  <section class="stage">
+    <!-- mock browser + real banner -->
+    <div class="browser" aria-label="Mock browser window">
+      <div class="browser-bar">
+        <span class="dot3 r"></span><span class="dot3 y"></span><span class="dot3 g"></span>
+        <span class="url-pill" id="mockUrl">https://www.icicibank.com/personal-banking/login</span>
+      </div>
+      <div class="browser-screen" id="mockScreen">
+        <div class="fake-page" aria-hidden="true">
+          <div class="fake-nav"><span class="fake-logo"></span><span class="fake-line short"></span><span class="fake-line short"></span></div>
+          <div class="fake-card">
+            <div class="fake-h"></div>
+            <div class="fake-line"></div>
+            <div class="fake-line"></div>
+            <div class="fake-input">Username</div>
+            <div class="fake-input">Password</div>
+            <div class="fake-button">Sign in</div>
+          </div>
+        </div>
+        <div id="mockToast" class="mock-toast" hidden></div>
+      </div>
+      <p class="browser-note">Warning banner renders via the production Shadow-DOM <code>banner.js</code> —
+        click <strong>Leave site</strong> and <strong>Dismiss</strong>: both work immediately, even mid-slide.</p>
+    </div>
+
+    <!-- popup mock -->
+    <div class="popup-mock" id="popupMock" aria-label="PhishGuard popup preview">
+      <header class="pm-top pop-in" style="--i:0">
+        <div class="pm-brand">
+          <img src="../assets/logo.svg" alt="" width="28" height="28">
+          <div><div class="pm-name"><span class="wm-phish">Phish</span><span class="wm-guard">Guard</span></div><div class="pm-sub">CATCH THE HOOK FIRST</div></div>
+        </div>
+        <button class="pm-icon-btn" aria-label="Settings">⚙</button>
+      </header>
+
+      <div id="pmLoading" class="pm-loading" role="status" aria-live="polite" hidden>
+        <div class="radar" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="sweep"></span>
+          <svg class="radar-shield" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 40 10v13c0 10-6.8 17.4-16 21C14.8 40.4 8 33 8 23V10Z"/></svg>
+        </div>
+        <div id="pmScanStatus" class="scan-status">Checking URL</div>
+        <div class="scan-steps" aria-hidden="true">
+          <span data-stage="url" class="active">Checking URL</span>
+          <span data-stage="signals">Reading page signals</span>
+          <span data-stage="scoring">Scoring</span>
+        </div>
+      </div>
+
+      <div id="pmResult" class="pm-result">
+        <div class="pm-hostline pop-in" style="--i:1">
+          <span class="pm-host" id="pmHost">icicibank.com</span><span class="pm-chip">FULL PAGE SCAN</span>
+        </div>
+        <section class="gauge-card pop-in" style="--i:2">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 120 120" class="gauge" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" class="gauge-bg"></circle>
+              <circle id="pmGaugeArc" cx="60" cy="60" r="52" class="gauge-arc"></circle>
+            </svg>
+            <div class="gauge-center"><div id="pmScore" class="score-pct">0%</div><div class="score-label">risk</div></div>
+          </div>
+          <div class="verdictbox">
+            <div class="verdict-head">
+              <div class="verdict-icon" id="pmVerdictIcon" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path class="shield-path" pathLength="100" d="M24 4 40 10v13c0 10-6.8 17.4-16 21C14.8 40.4 8 33 8 23V10Z"/>
+                  <path class="check-path" pathLength="100" d="m16.5 24.5 5.2 5.2L32 19.5"/>
+                  <g class="bang-path"><path d="M24 15v13" pathLength="100"/><circle cx="24" cy="33.5" r="2.1"/></g>
+                </svg>
+              </div>
+              <div id="pmVerdictLabel" class="verdict-label">Safe</div>
+            </div>
+            <p id="pmVerdictMsg" class="verdict-msg"></p>
+          </div>
+        </section>
+        <section class="pop-in" style="--i:3">
+          <h2>Why this verdict?</h2>
+          <ul id="pmReasons" class="reasons"></ul>
+        </section>
+        <div class="scale pop-in" style="--i:4" aria-hidden="true">
+          <span style="--x:0%">Safe &lt;40%</span><span style="--x:40%">Suspicious 40–74%</span><span style="--x:75%">Phishing ≥75%</span>
+        </div>
+        <div class="actions pop-in" style="--i:5">
+          <button id="pmRescan" class="btn btn-primary">↻ Rescan page</button>
+          <button id="pmTrust" class="btn btn-secondary"><span class="trust-tick" aria-hidden="true">✓</span><span class="trust-label">Trust this site</span></button>
+        </div>
+        <div class="actions pop-in" style="--i:6">
+          <button class="btn btn-secondary">Check a link / text / QR…</button>
+          <button class="btn btn-ghost">Copy report</button>
+        </div>
+      </div>
+      <footer class="pm-foot pop-in" style="--i:7"><span aria-hidden="true">🔒</span> Detection runs 100% on this device.</footer>
+    </div>
+  </section>
+
+  <!-- ================= SPEC ================= -->
+  <section class="card spec">
+    <h2>Motion specification</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Behaviour</th><th>Timing / easing</th><th>Technique</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Popup open: fade + rise 8px, sections staggered</td><td>250ms · ease-out · 60ms stagger</td><td>CSS <code>pg-rise</code>, <code>transform/opacity</code></td></tr>
+        <tr><td>2</td><td>Scanning: radar sweep + Checking URL → Reading page signals → Scoring</td><td>Sweep 1.5s linear loop; stages follow real milestones</td><td>CSS conic sweep + rings; JS stage state</td></tr>
+        <tr><td>3</td><td>Risk gauge fills 0 → score, number counts up, ends in verdict colour</td><td>700ms · ease-out cubic</td><td>SVG stroke-dashoffset (rAF) + WAAPI colour tween</td></tr>
+        <tr><td>4</td><td>Safe: shield outline draws itself, then checkmark</td><td>550ms draw · check at +340ms</td><td>SVG <code>pathLength</code> stroke-dash animation</td></tr>
+        <tr><td>5</td><td>Suspicious: amber icon pulses twice, then still</td><td>450ms × 2 iterations · ease-in-out</td><td>CSS scale keyframes, iteration-count 2</td></tr>
+        <tr><td>6</td><td>Likely Phishing: red glow + one short shake, no flashing</td><td>320ms × 1 · ease-in-out</td><td><code>drop-shadow</code> glow + translateX shake</td></tr>
+        <tr><td>7</td><td>Reasons slide in, 80ms apart</td><td>220ms each · ease-out</td><td>CSS animation + <code>--n</code> delay var</td></tr>
+        <tr><td>8</td><td>Banner slides down; Leave site / Dismiss work immediately</td><td>280ms · ease-out</td><td>Shadow-DOM <code>banner.js</code>, transform only</td></tr>
+        <tr><td>9</td><td>Buttons/toggles: hover lift, press scale, focus ring</td><td>120ms · ease-out</td><td>CSS transitions + <code>:focus-visible</code> ring</td></tr>
+        <tr><td>10</td><td>“Trust this site” morphs into a confirmation tick</td><td>120ms out / 160ms in · tick 200ms</td><td>WAAPI label flip + CSS tick expand</td></tr>
+      </tbody>
+    </table></div>
+    <p class="muted small">Tokens live as CSS variables in <code>popup.css</code> and <code>banner.js</code>
+      (<code>--dur-*</code>, <code>--ease-*</code>, <code>--accent/--safe/--suspicious/--phishing</code>).
+      Try the <strong>Reduce motion</strong> toggle above — every state settles instantly to its final form.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">PhishGuard motion system · no remote scripts · transform/opacity/SVG-stroke only · 60fps budget</footer>
+
+<script src="../extension/content/banner.js"></script>
+<script src="motion.js"></script>
+</body>
+</html>

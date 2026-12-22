@@ -1,0 +1,16 @@
+[
+  {"url": "https://www.google.com/accounts/login"},
+  {"url": "https://paypal-secure-verify.xyz/login.php?next=%2f%2f"},
+  {"url": "http://192.168.0.15:8080/chase/login"},
+  {"url": "https://www.facebook.com@login.evil-example.com/signin"},
+  {"url": "https://bit.ly/3xYzAb1"},
+  {"url": "https://www.icicibank.com/personal-banking/login",
+   "page": {"has_password_field": 1, "has_login_form": 1, "form_count": 1, "external_resource_ratio": 0.2}},
+  {"url": "https://sbi.secure-kyc.top/update-password",
+   "page": {"has_password_field": 1, "has_card_field": 1, "form_posts_external_ratio": 1.0,
+            "brand_mismatch_page": 1, "hidden_input_count": 9, "external_link_ratio": 0.8,
+            "has_hidden_iframe": 1, "favicon_mismatch": 1}},
+  {"url": "https://xn--pypal-gve.com/login"},
+  {"url": "https://www.bbc.com/news/articles/c123"},
+  {"url": "https://t.co/xYzAb12"}
+]

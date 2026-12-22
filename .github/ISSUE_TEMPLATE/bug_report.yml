@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in PhishGuard behaves incorrectly
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the behaviour you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a synthetic or public example URL where possible. Never paste real passwords, card numbers or private URLs.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Extension popup, checker, options, banner, demo site, or motion preview?
+      placeholder: e.g. Popup on a login page
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: e.g. Chrome 131 on Windows 11; extension loaded unpacked from main
+  - type: textarea
+    id: details
+    attributes:
+      label: Scores, reasons and console errors
+      description: The verdict/score/reasons shown, plus any errors from chrome://extensions (Details → Errors) or the browser console. Remove anything private first.

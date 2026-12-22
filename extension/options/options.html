@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard Settings</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <div class="brand"><img src="../icons/logo.svg" width="34" height="34" alt="">
+        <div><div class="brand-name"><span class="wm-phish">Phish</span><span class="wm-guard">Guard</span> Settings</div>
+        <div class="brand-sub">Everything is stored only on this device (chrome.storage.local)</div></div>
+      </div>
+      <button id="openChecker" class="btn btn-ghost-light">Open checker</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>Verdict thresholds</h1>
+      <p class="hint">Blueprint starting point: Safe below 40%, Suspicious 40–74%, Likely Phishing 75%+.
+        Tune the boundaries on validation data; recall (catching phishing) is prioritised over avoiding false alarms.</p>
+      <div class="slider-row">
+        <label for="thSuspicious">Suspicious at <strong><span id="thSuspiciousVal">40</span>%</strong></label>
+        <input id="thSuspicious" type="range" min="10" max="70" step="1" value="40">
+      </div>
+      <div class="slider-row">
+        <label for="thPhishing">Likely phishing at <strong><span id="thPhishingVal">75</span>%</strong></label>
+        <input id="thPhishing" type="range" min="50" max="95" step="1" value="75">
+      </div>
+      <p id="thError" class="error" hidden>Suspicious threshold must stay below the phishing threshold.</p>
+    </section>
+
+    <section class="card">
+      <h1>Protection behaviour</h1>
+      <label class="switch-row"><span><strong>Warning banner on risky pages</strong><small>Shows a top-of-page banner for Suspicious and Likely Phishing verdicts.</small></span>
+        <input id="optBanner" type="checkbox" checked></label>
+      <label class="switch-row"><span><strong>Phishing-only banner</strong><small>If on, the banner appears only for Likely Phishing (Suspicious still shows in the popup/badge).</small></span>
+        <input id="optBannerPhishOnly" type="checkbox"></label>
+      <label class="switch-row"><span><strong>Block risky form submits</strong><small>On Likely Phishing pages, submitting a password/card form shows a “go back safely” interstitial first.</small></span>
+        <input id="optBlockSubmit" type="checkbox" checked></label>
+      <label class="switch-row"><span><strong>Rescan when the page changes</strong><small>MutationObserver watches for forms injected after load; password/card focus also triggers a rescan.</small></span>
+        <input id="optMutation" type="checkbox" checked></label>
+      <label class="switch-row"><span><strong>Popular-domain adjustment</strong><small>Bundled popular-domain list (Tranco-style) lowers the score by 12 pts. Scanning is never skipped — popular sites can be compromised.</small></span>
+        <input id="optPopular" type="checkbox" checked></label>
+    </section>
+
+    <section class="card warn-card">
+      <h1>Domain-age lookup (RDAP) — opt-in</h1>
+      <p class="hint">Phishing domains are often days old. When enabled, PhishGuard may ask <code>rdap.org</code> for a
+        suspicious page's registration date and add +10 pts if it is under 30 days old.
+        <strong>Only the domain name is shared</strong> — never the full URL, page content, or browsing history.
+        Some domains return no date. Off by default.</p>
+      <label class="switch-row"><span><strong>Enable RDAP lookups for suspicious pages</strong></span>
+        <input id="optRdap" type="checkbox"></label>
+    </section>
+
+    <section class="card">
+      <h1>Trusted sites</h1>
+      <p class="hint">Sites you trust get −30 pts (still scanned every visit, so a compromised trusted site can still warn you).
+        Use “Trust this site” in the popup, or manage the list here.</p>
+      <div class="row">
+        <input id="trustInput" type="text" placeholder="example.com" spellcheck="false">
+        <button id="trustAdd" class="btn btn-primary">Add domain</button>
+      </div>
+      <ul id="trustList" class="taglist"></ul>
+      <p id="trustEmpty" class="hint">No trusted sites yet.</p>
+    </section>
+
+    <section class="card">
+      <h1>Model &amp; privacy</h1>
+      <dl id="modelInfo" class="model-info"></dl>
+      <ul class="privacy-list">
+        <li>Detection is 100% on-device: URL + page signals are scored locally; nothing is uploaded.</li>
+        <li>Scan history (last 100 checks) and trusted sites live only in <code>chrome.storage.local</code> on this device.</li>
+        <li>The sole network feature is the opt-in RDAP lookup above (domain name only).</li>
+        <li>Models are retrained offline and shipped via extension updates — see <code>ml/retrain</code> notes in the repo.</li>
+      </ul>
+      <div class="row">
+        <button id="exportHistory" class="btn btn-secondary">Export scan history (JSON)</button>
+        <button id="clearHistory" class="btn btn-danger-ghost">Clear scan history</button>
+      </div>
+    </section>
+
+    <div class="save-row">
+      <span id="saveMsg" class="saved" hidden>Saved ✓</span>
+      <button id="saveAll" class="btn btn-primary big">Save settings</button>
+    </div>
+  </main>
+
+  <script src="../shared/features.js"></script>
+  <script src="../shared/model.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

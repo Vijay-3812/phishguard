@@ -1,0 +1,226 @@
+{
+  "dataset": {
+    "rows": 5194,
+    "source": "synthetic-v1",
+    "splits": {
+      "train": {
+        "n": 3000,
+        "phishing": 1500
+      },
+      "validation": {
+        "n": 800,
+        "phishing": 400
+      },
+      "test": {
+        "n": 995,
+        "phishing": 495
+      },
+      "future_test": {
+        "n": 399,
+        "phishing": 399
+      }
+    },
+    "domain_disjoint": true,
+    "note": "SYNTHETIC benchmark generated from the feature spec (generate_dataset.py). Replace with PhishTank/OpenPhish + Tranco files in ml/data/ via load_real_csvs() for a real-data run."
+  },
+  "candidates": {
+    "LightGBM (candidate A)": {
+      "validation_tuned": {
+        "accuracy": 0.9888,
+        "precision": 0.9875,
+        "recall": 0.99,
+        "f1": 0.9888,
+        "roc_auc": 0.9993,
+        "threshold": 0.15,
+        "n": 800,
+        "positives": 400
+      },
+      "at_0.50": {
+        "accuracy": 0.9749,
+        "precision": 0.9757,
+        "recall": 0.9737,
+        "f1": 0.9747,
+        "roc_auc": 0.9981,
+        "threshold": 0.5,
+        "n": 995,
+        "positives": 495
+      },
+      "test": {
+        "accuracy": 0.9829,
+        "precision": 0.9742,
+        "recall": 0.9919,
+        "f1": 0.983,
+        "roc_auc": 0.9981,
+        "threshold": 0.15,
+        "n": 995,
+        "positives": 495
+      },
+      "latency_ms_per_sample": 0.0386,
+      "future_holdout": {
+        "accuracy": 0.9975,
+        "precision": 1.0,
+        "recall": 0.9975,
+        "f1": 0.9987,
+        "roc_auc": null,
+        "threshold": 0.15,
+        "n": 399,
+        "positives": 399
+      }
+    },
+    "GradientBoosting-JSON (candidate B, shipped)": {
+      "validation_tuned": {
+        "accuracy": 0.99,
+        "precision": 0.9925,
+        "recall": 0.9875,
+        "f1": 0.99,
+        "roc_auc": 0.9992,
+        "threshold": 0.5,
+        "n": 800,
+        "positives": 400
+      },
+      "at_0.50": {
+        "accuracy": 0.9809,
+        "precision": 0.9837,
+        "recall": 0.9778,
+        "f1": 0.9807,
+        "roc_auc": 0.9986,
+        "threshold": 0.5,
+        "n": 995,
+        "positives": 495
+      },
+      "test": {
+        "accuracy": 0.9809,
+        "precision": 0.9837,
+        "recall": 0.9778,
+        "f1": 0.9807,
+        "roc_auc": 0.9986,
+        "threshold": 0.5,
+        "n": 995,
+        "positives": 495
+      },
+      "latency_ms_per_sample": 0.0028,
+      "future_holdout": {
+        "accuracy": 0.99,
+        "precision": 1.0,
+        "recall": 0.99,
+        "f1": 0.995,
+        "roc_auc": null,
+        "threshold": 0.5,
+        "n": 399,
+        "positives": 399
+      }
+    },
+    "MLP neural net (candidate C, comparison)": {
+      "validation_tuned": {
+        "accuracy": 0.9825,
+        "precision": 0.9898,
+        "recall": 0.975,
+        "f1": 0.9824,
+        "roc_auc": 0.9977,
+        "threshold": 0.45,
+        "n": 800,
+        "positives": 400
+      },
+      "at_0.50": {
+        "accuracy": 0.9688,
+        "precision": 0.9854,
+        "recall": 0.9515,
+        "f1": 0.9681,
+        "roc_auc": 0.9971,
+        "threshold": 0.5,
+        "n": 995,
+        "positives": 495
+      },
+      "test": {
+        "accuracy": 0.9698,
+        "precision": 0.9774,
+        "recall": 0.9616,
+        "f1": 0.9695,
+        "roc_auc": 0.9971,
+        "threshold": 0.45,
+        "n": 995,
+        "positives": 495
+      },
+      "latency_ms_per_sample": 0.0011,
+      "future_holdout": {
+        "accuracy": 0.9875,
+        "precision": 1.0,
+        "recall": 0.9875,
+        "f1": 0.9937,
+        "roc_auc": null,
+        "threshold": 0.45,
+        "n": 399,
+        "positives": 399
+      }
+    }
+  },
+  "shipped_model": "GradientBoosting-JSON (candidate B) \u2014 pure-JS traversal in extension",
+  "exports": {
+    "model_json": {
+      "path": "artifacts/model.json",
+      "size_bytes": 105651,
+      "trees": 220
+    },
+    "model_onnx": {
+      "path": "artifacts/model.onnx",
+      "ok": true,
+      "size_bytes": 2077040
+    }
+  },
+  "feature_importance_top10": [
+    {
+      "feature": "brand_mismatch",
+      "importance": 0.5236
+    },
+    {
+      "feature": "brand_mismatch_page",
+      "importance": 0.1218
+    },
+    {
+      "feature": "subdomain_count",
+      "importance": 0.0822
+    },
+    {
+      "feature": "external_link_ratio",
+      "importance": 0.0712
+    },
+    {
+      "feature": "brand_edit_distance",
+      "importance": 0.0627
+    },
+    {
+      "feature": "path_length",
+      "importance": 0.0434
+    },
+    {
+      "feature": "url_length",
+      "importance": 0.0193
+    },
+    {
+      "feature": "combo_risk_flag",
+      "importance": 0.0129
+    },
+    {
+      "feature": "suspicious_tld",
+      "importance": 0.0113
+    },
+    {
+      "feature": "password_field_count",
+      "importance": 0.0112
+    }
+  ],
+  "test_verdict_bands": {
+    "safe(<40%)": 498,
+    "suspicious(40-74%)": 31,
+    "phishing(>=75%)": 466
+  },
+  "test_confusion_at_0.50": {
+    "false_positives": 8,
+    "false_negatives": 11
+  },
+  "thresholds": {
+    "suspicious": 0.4,
+    "phishing": 0.75
+  },
+  "quality_target_note": "95%+ detection is the blueprint target, not a verified real-world result."
+}

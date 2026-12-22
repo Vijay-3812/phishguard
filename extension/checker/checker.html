@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard Checker — Link, Message &amp; QR</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="checker.css">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap head-row">
+      <div class="brand"><img src="../icons/logo.svg" width="34" height="34" alt="">
+        <div><div class="brand-name"><span class="wm-phish">Phish</span><span class="wm-guard">Guard</span> Checker</div>
+        <div class="brand-sub">Check links, messages and QR codes — nothing is visited or uploaded</div></div>
+      </div>
+      <button id="openOptions" class="btn btn-ghost-light">Settings</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="link" role="tab">Link check</button>
+      <button class="tab" data-tab="text" role="tab">Message text</button>
+      <button class="tab" data-tab="qr" role="tab">QR code</button>
+    </nav>
+
+    <!-- LINK -->
+    <section id="panel-link" class="panel active">
+      <h1>Check a link without visiting it</h1>
+      <p class="lede">Right-click any link in Chrome → <em>“PhishGuard: Check this link”</em>, or paste one here.
+        We score the address itself (18 URL signals). The destination page is <strong>not</strong> opened.</p>
+      <form id="linkForm" class="check-form">
+        <input id="linkInput" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+               placeholder="https://suspicious-login.example.com/verify">
+        <button class="btn btn-primary" type="submit">Check link</button>
+      </form>
+      <div class="samples">
+        <span>Try:</span>
+        <button class="sample" data-url="https://www.google.com/accounts/login">Google login (safe)</button>
+        <button class="sample" data-url="https://paypal-secure-verify.xyz/login.php">PayPal look-alike</button>
+        <button class="sample" data-url="https://www.facebook.com@login.evil-example.com/signin">“@” trick</button>
+        <button class="sample" data-url="https://bit.ly/3xYzAb1">Shortened link</button>
+        <button class="sample" data-url="http://192.168.0.15:8080/chase/login">IP-host login</button>
+      </div>
+      <div id="linkResult"></div>
+    </section>
+
+    <!-- TEXT -->
+    <section id="panel-text" class="panel">
+      <h1>Paste an SMS or email</h1>
+      <p class="lede">Links inside the message are score-checked without visiting them, and the wording is
+        screened for impersonation, urgency and OTP/gift-card pressure. The text never leaves this device.</p>
+      <textarea id="textInput" rows="7" placeholder="e.g. URGENT: Your account will be suspended within 2 hours. Verify now at http://sbi-kyc-update.xyz/login …"></textarea>
+      <div class="row-end">
+        <button id="textSample" class="btn btn-secondary" type="button">Load scam example</button>
+        <button id="textCheck" class="btn btn-primary" type="button">Analyse message</button>
+      </div>
+      <div id="textResult"></div>
+    </section>
+
+    <!-- QR -->
+    <section id="panel-qr" class="panel">
+      <h1>Decode a QR code on-device</h1>
+      <p class="lede">QR stickers on parking meters, gas pumps and emails can hide a phishing link.
+        Decoding happens locally with jsQR — the image is never uploaded, and the decoded link is only
+        <em>checked</em>, not opened.</p>
+      <div id="dropZone" class="dropzone" tabindex="0">
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v7h-7v-3h4v-4z"/></svg></div>
+        <p><strong>Drop a QR image here</strong>, click to browse, or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste</p>
+        <input id="qrFile" type="file" accept="image/*" hidden>
+      </div>
+      <div class="row-end"><button id="qrCamera" class="btn btn-secondary" type="button">Use camera</button></div>
+      <video id="qrVideo" playsinline hidden></video>
+      <canvas id="qrCanvas" hidden></canvas>
+      <div id="qrResult"></div>
+    </section>
+
+    <section class="how">
+      <h2>How verdicts work</h2>
+      <div class="bands">
+        <div class="band safe"><strong>Safe — below 40%</strong><span>Looks consistent with a legitimate site.</span></div>
+        <div class="band suspicious"><strong>Suspicious — 40–74%</strong><span>Pause before you sign in.</span></div>
+        <div class="band phishing"><strong>Likely Phishing — 75%+</strong><span>Do not enter passwords or payment details.</span></div>
+      </div>
+      <p class="muted small">Link-only checks use URL signals only — a page scan (popup on the live tab) adds 18 page signals and is more certain.
+        Thresholds can be tuned in Settings. Popular/trusted domains are scored too, just lowered — never skipped.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">PhishGuard · Manifest V3 · Local gradient-boosted model · <span id="footModel"></span></footer>
+
+  <script src="../shared/features.js"></script>
+  <script src="../shared/model.js"></script>
+  <script src="../lib/jsQR.js"></script>
+  <script src="checker.js"></script>
+</body>
+</html>

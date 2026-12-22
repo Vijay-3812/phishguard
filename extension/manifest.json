@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "PhishGuard — On-Device Phishing Detector",
+  "short_name": "PhishGuard",
+  "version": "1.0.0",
+  "description": "Real-time phishing detection with a local ML model. Page data never leaves your device — warn before you sign in.",
+  "author": "Vijay",
+  "homepage_url": "https://example.invalid/phishguard",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "PhishGuard",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/serviceworker.js"
+  },
+  "options_page": "options/options.html",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs",
+    "scripting",
+    "contextMenus",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["shared/features.js", "content/banner.js", "content/contentscript.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "shared/model.json",
+        "shared/model.onnx",
+        "checker/checker.html"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+P" },
+      "description": "Open PhishGuard popup"
+    }
+  },
+  "minimum_chrome_version": "116"
+}

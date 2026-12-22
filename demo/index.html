@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard — On-Device Phishing Detector</title>
+<meta name="description" content="A Manifest V3 Chrome extension that detects phishing in real time with a local ML model. Page data never leaves your device.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="demo/app.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="logo" href="#scanner" aria-label="PhishGuard home">
+      <img src="assets/logo.svg" alt="PhishGuard shield logo" width="34" height="34">
+      <span class="wordmark"><span class="wm-phish">Phish</span><span class="wm-guard">Guard</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#scanner">Live scanner</a><a href="#how">How it works</a><a href="#signals">36 signals</a>
+      <a href="#model">Model</a><a href="#limits">Limits &amp; fixes</a><a href="#install">Install</a><a href="demo/motion.html">Motion preview</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO + LIVE SCANNER (brand stage 1) ============ -->
+<section class="hero" id="scanner">
+  <svg class="hook-line" viewBox="0 0 1200 540" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path pathLength="100" d="M16 498 C 380 452, 760 522, 1040 478 C 1118 466, 1158 424, 1136 384 C 1118 350, 1078 356, 1072 390 C 1068 416, 1094 428, 1110 410"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Chrome extension · Manifest V3 · 100% on-device ML</p>
+      <h1 class="hero-title">
+        <span class="ht-line">Catch the</span>
+        <span class="ht-line ht-indent"><em>hook</em> first.</span>
+      </h1>
+      <p class="hero-sub">PhishGuard scores a page&rsquo;s address and behaviour <strong>on your device</strong> —
+        36 signals, one local model — and tells you <strong>Safe</strong>, <strong>Suspicious</strong> or
+        <strong>Likely Phishing</strong>, with the reasons. No URL or page data is uploaded for detection.</p>
+      <ul class="hero-points">
+        <li>36 signals: URL tricks + page behaviour (forms, iframes, brand mismatch)</li>
+        <li>Rescans when a login form appears after page load; warns before you submit</li>
+        <li>Right-click link check, SMS/email paste check, on-device QR decoding</li>
+      </ul>
+      <div class="hero-ctas">
+        <a class="btn btn-install" href="#install">Install the extension</a>
+        <a class="btn btn-ghostline" href="#how">See the architecture</a>
+      </div>
+      <ul class="verdict-legend" aria-label="Verdict scale">
+        <li class="vl-safe"><span class="vl-icon" aria-hidden="true">✓</span><span><strong>Safe</strong> &lt;40%</span></li>
+        <li class="vl-suspicious"><span class="vl-icon" aria-hidden="true">!</span><span><strong>Suspicious</strong> 40–74%</span></li>
+        <li class="vl-phishing"><span class="vl-icon" aria-hidden="true">!</span><span><strong>Likely Phishing</strong> ≥75%</span></li>
+      </ul>
+    </div>
+
+    <div class="scanner-shell">
+    <div class="scanner-card" aria-label="Live scanner demo">
+      <div class="scanner-head">
+        <img src="assets/logo.svg" alt="" width="22" height="22">
+        <span class="scanner-title">Live scanner</span>
+        <span class="lock-chip"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v10H5V10Zm2 0h8V8a4 4 0 0 0-8 0Z" fill="currentColor"/></svg>On-device</span>
+      </div>
+      <div class="scanner-body">
+        <label class="fld-label" for="urlInput">Website address</label>
+        <div class="url-row">
+          <input id="urlInput" type="text" spellcheck="false" autocomplete="off"
+                 placeholder="https://your-bank-login.example.com/verify">
+          <button id="scanBtn" class="btn btn-scan">Scan</button>
+        </div>
+        <div class="presets" role="group" aria-label="Simulated page type">
+          <span class="presets-label">Page signals:</span>
+          <button class="preset active" data-preset="urlonly">URL only (link check)</button>
+          <button class="preset" data-preset="legit">Legit login page</button>
+          <button class="preset" data-preset="phishkit">Phishing-kit page</button>
+        </div>
+        <div class="samples">
+          <span class="samples-label">Samples</span>
+          <button class="sample" data-url="https://www.google.com/accounts/login">Google login</button>
+          <button class="sample" data-url="https://www.icicibank.com/personal-banking/login">ICICI login</button>
+          <button class="sample" data-url="https://paypal-secure-verify.xyz/login.php?next=%2fsecure">PayPal look-alike</button>
+          <button class="sample" data-url="https://www.facebook.com@login.evil-example.com/signin">&ldquo;@&rdquo; trick</button>
+          <button class="sample" data-url="http://192.168.0.15:8080/chase/login">IP-host bank</button>
+          <button class="sample" data-url="https://bit.ly/3xYzAb1">Shortened link</button>
+        </div>
+
+        <div id="scanOutput" class="scan-output">
+          <div class="empty-state">Enter an address and press <strong>Scan</strong> — or pick a sample above.</div>
+        </div>
+
+        <details class="feat-details">
+          <summary>All 36 signals for the last scan</summary>
+          <div id="featTable" class="feat-grid"><p class="muted small">Run a scan to see every feature value the model used.</p></div>
+        </details>
+        <p class="scanner-note">Same extractor + model as the extension. Nothing you type here leaves this page.</p>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MESSAGE + QR ============ -->
+<section class="section wrap" id="message-check">
+  <div class="section-head">
+    <p class="eyebrow dark">Beyond the page</p>
+    <h2>Scam links arrive by SMS, email and QR — check those too</h2>
+    <p class="section-sub">Web phishing is only half the story. PhishGuard checks unvisited links with URL signals,
+      screens message wording for impersonation and OTP pressure, and decodes QR codes locally.</p>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <h3><svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg> Paste an SMS / email</h3>
+      <textarea id="textInput" rows="5" placeholder="Paste a suspicious message here…"></textarea>
+      <div class="card-actions">
+        <button id="textSample" class="btn btn-outline">Load scam example</button>
+        <button id="textCheck" class="btn btn-teal">Analyse message</button>
+      </div>
+      <div id="textOutput"></div>
+    </div>
+    <div class="card">
+      <h3><svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v7h-7v-3h4v-4z"/></svg> Decode a QR code</h3>
+      <div id="dropZone" class="dropzone" tabindex="0">
+        <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v7h-7v-3h4v-4z"/></svg></div>
+        <p><strong>Drop a QR image</strong>, click to browse, or paste with Ctrl+V.<br>
+        <span class="muted small">Decoded on-device with jsQR. The link is checked, never opened automatically.</span></p>
+        <input id="qrFile" type="file" accept="image/*" hidden>
+      </div>
+      <div id="qrOutput"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section tint" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow dark">Architecture</p>
+      <h2>Detection in four steps — all on your device</h2>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">1</div><h3>Content script reads the page</h3>
+        <p>Password/card fields, form targets, iframes, hidden inputs, title/logo/favicon brand vs. domain, link &amp; resource ratios, right-click blocking.</p>
+        <code>content/contentscript.js</code>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-num">2</div><h3>Service worker adds URL signals</h3>
+        <p>Length, depth, subdomains, IP host, <code>@</code>, hyphens, digits, encoding, punycode, port, TLD, brand mismatch &amp; edit distance, shorteners, keywords.</p>
+        <code>background/serviceworker.js</code>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-num">3</div><h3>Local model scores 0–100%</h3>
+        <p>Gradient-boosted trees trained offline in Python, shipped as a compact JSON ensemble (LightGBM ONNX export bundled too). Pure-JS inference, no network.</p>
+        <code>shared/model.js · model.json</code>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-num">4</div><h3>Verdict + reasons, before submit</h3>
+        <p>Badge and popup show the verdict and top signals. On a phishing verdict, submitting a password/card form triggers a “go back safely” interstitial.</p>
+        <code>popup/ · banner (Shadow DOM)</code>
+      </div>
+    </div>
+    <div class="bands">
+      <div class="band safe"><strong><span class="vl-icon vl-sq safe" aria-hidden="true">✓</span> Safe — below 40%</strong><span>Looks consistent with a legitimate site.</span></div>
+      <div class="band suspicious"><strong><span class="vl-icon vl-sq suspicious" aria-hidden="true">!</span> Suspicious — 40–74%</strong><span>Pause before you sign in.</span></div>
+      <div class="band phishing"><strong><span class="vl-icon vl-sq phishing" aria-hidden="true">!</span> Likely Phishing — 75%+</strong><span>Do not enter passwords or payment details.</span></div>
+    </div>
+    <p class="muted small center">Trusted/popular domains are <em>lowered</em> (−30 / −12 pts), never skipped — legitimate sites get compromised too.
+      Thresholds are tunable in Settings and validated on held-out data.</p>
+  </div>
+</section>
+
+<!-- ============ SIGNALS ============ -->
+<section class="section wrap" id="signals">
+  <div class="section-head">
+    <p class="eyebrow dark">Feature engineering</p>
+    <h2>36 signals, identical in training and in the browser</h2>
+    <p class="section-sub">The Python trainer and the extension share one spec (<code>docs/FEATURE_SPEC.md</code>) and are kept in lock-step by parity tests — the model can never learn features the browser computes differently.</p>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <h3>URL signals (18) — work on unvisited links</h3>
+      <ul class="signal-list" id="urlSignals"></ul>
+    </div>
+    <div class="card">
+      <h3>Page signals (18) — need a live page scan</h3>
+      <ul class="signal-list" id="pageSignals"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODEL ============ -->
+<section class="section tint" id="model">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow dark">Machine learning</p>
+      <h2>Gradient-boosted trees vs. a neural net — measured, not guessed</h2>
+      <p class="section-sub" id="datasetNote">Training on PhishTank/OpenPhish (phishing) + Tranco (legitimate, incl. real login/payment paths),
+        domain-disjoint splits, and a future-dated holdout. Numbers below load live from the training run.</p>
+    </div>
+    <div class="card">
+      <div class="table-wrap"><table class="metrics-table" id="metricsTable">
+        <thead><tr><th>Model</th><th>Precision</th><th>Recall ↑ priority</th><th>F1</th><th>ROC-AUC</th><th>Latency</th><th>Size</th></tr></thead>
+        <tbody><tr><td colspan="7" class="muted">Loading training results…</td></tr></tbody>
+      </table></div>
+      <p class="muted small" id="metricsNote"></p>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3>What drives the verdict?</h3>
+        <div id="importanceChart" class="imp-chart"><p class="muted small">Loading feature importance…</p></div>
+      </div>
+      <div class="card">
+        <h3>Evaluation discipline</h3>
+        <ul class="check-list">
+          <li><strong>Domain-disjoint splits</strong> — each registrable domain lives in exactly one of train / validation / test.</li>
+          <li><strong>Future holdout</strong> — templates generated after the training window, mimicking new campaigns.</li>
+          <li><strong>Recall first</strong> — catching phishing outranks avoiding false alarms, but precision is always shown.</li>
+          <li><strong>Small enough to ship</strong> — ~100 KB JSON ensemble; ONNX export for ONNX Runtime Web parity.</li>
+          <li><strong>Honest targets</strong> — “95%+” is the blueprint goal, not a verified real-world claim. See the model card.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIMITATIONS ============ -->
+<section class="section wrap" id="limits">
+  <div class="section-head">
+    <p class="eyebrow dark">Known limits, engineered mitigations</p>
+    <h2>Every limitation in the blueprint has a built-in answer</h2>
+    <p class="section-sub">Mitigations reduce risk; none eliminates it. Remaining risk is stated plainly.</p>
+  </div>
+  <div class="table-wrap card flat">
+    <table class="limits-table">
+      <thead><tr><th>Limitation</th><th>Built-in solution</th><th>Remaining risk</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Domain age unknown</strong></td><td>Opt-in RDAP lookup for suspicious pages only (domain-only disclosure, off by default); &lt;30-day domains get +10 pts</td><td>Some domains return no date</td></tr>
+        <tr><td><strong>Web phishing only</strong></td><td>Right-click link check, SMS/email paste box, on-device QR decoding — all try the demo above</td><td>Voice scams uncovered; unopened links get URL checks only</td></tr>
+        <tr><td><strong>Sophisticated attacks</strong></td><td>Favicon + logo + title brand matching against the real domain for commonly copied brands</td><td>New tricks can still pass</td></tr>
+        <tr><td><strong>Pages change after load</strong></td><td>MutationObserver rescans, plus rescans on password/card focus and on submit</td><td>Disguised forms may be missed</td></tr>
+        <tr><td><strong>False positives</strong></td><td>Local popular-domain list (−12 pts), “Trust this site” (−30 pts), tuned thresholds — scanning never skipped</td><td>Errors still possible</td></tr>
+        <tr><td><strong>Outdated model</strong></td><td>Offline retraining pipeline (<code>ml/train.py</code>) ships new weights through extension updates</td><td>New campaigns appear between updates</td></tr>
+        <tr><td><strong>One browser</strong></td><td>Standard WebExtension APIs throughout (MV3 service worker, storage, context menus)</td><td>Edge/Firefox ports still need per-browser testing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="section tint" id="install">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow dark">Run it yourself</p>
+      <h2>Load the extension in Chrome (developer mode)</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="step-num">1</span><div><strong>Download the project</strong><p>Get <code>PhishGuard.zip</code> from the workspace and unzip it. The extension lives in the <code>extension/</code> folder.</p></div></div>
+      <div class="step"><span class="step-num">2</span><div><strong>Open <code>chrome://extensions</code></strong><p>Turn on <strong>Developer mode</strong> (top right), then click <strong>Load unpacked</strong>.</p></div></div>
+      <div class="step"><span class="step-num">3</span><div><strong>Select the <code>extension</code> folder</strong><p>PhishGuard appears in the toolbar. The popup scans the current tab; right-click any link to check it without visiting.</p></div></div>
+      <div class="step"><span class="step-num">4</span><div><strong>Retrain the model (optional)</strong><p><code>cd ml &amp;&amp; python train.py --regenerate</code> rebuilds the dataset, retrains all three candidates, and re-exports <code>model.json</code> + <code>model.onnx</code>.</p></div></div>
+    </div>
+    <div class="card privacy-card">
+      <h3><svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2h1v10H5V10Zm2 0h8V8a4 4 0 0 0-8 0Z"/></svg> Privacy by design</h3>
+      <p>Detection is 100% on-device. The extension makes <strong>no network calls to score a page</strong> — the only outbound
+        feature is the opt-in RDAP domain-age lookup (domain name only, suspicious pages only, off by default).
+        Trusted sites, settings and scan history stay in <code>chrome.storage.local</code> on this device.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap foot-row">
+    <span class="foot-brand"><img src="assets/logo.svg" alt="" width="20" height="20"><span class="wordmark sm"><span class="wm-phish">Phish</span><span class="wm-guard">Guard</span></span><span class="foot-tag">— Catch the hook first. — cybersecurity · ML · browser extensions · privacy by design</span></span>
+    <span class="muted small" id="footModel">Manifest V3 · local model · no data uploaded</span>
+  </div>
+</footer>
+
+<script src="shared/features.js"></script>
+<script src="shared/model.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="demo/app.js"></script>
+</body>
+</html>

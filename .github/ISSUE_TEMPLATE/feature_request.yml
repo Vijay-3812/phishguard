@@ -1,0 +1,29 @@
+name: Feature request
+description: Suggest an improvement for PhishGuard
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user problem does this solve? Who hits it, and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change, in which surface (popup, checker, options, banner, demo, ML pipeline)?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any other approaches you thought about, and why this one is better.
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy impact
+      description: PhishGuard detection is on-device by design. If the idea needs any network call, say what data would leave the device, to where, and whether it can be opt-in. Write "None" if fully local.
